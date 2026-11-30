@@ -65,8 +65,10 @@ Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/J
 - JSON: format, minify, cây dữ liệu có thể đóng/mở; giữ chính xác số lớn và số thập phân.
 - Markdown: format và preview tiêu đề, bảng, danh sách, code block.
 - YAML: format và cây dữ liệu; dùng YAML Core Schema, ngày tháng dạng thường được giữ thành chuỗi.
-- HTML: format và preview đã loại script, form, tài nguyên từ xa; CSS: format và xem mã.
-- Chọn thụt lề, mở tệp UTF-8, dữ liệu mẫu, sao chép và tải kết quả.
+- HTML: format và preview giữ CSS trong thẻ `<style>`, style inline, ID và cấu trúc head/body; CSS: format và xem mã. Preview loại script, form và tài nguyên từ xa; giữ hình dáng nút/ô nhập nhưng vô hiệu hóa thao tác.
+- Chọn thụt lề, mở hoặc kéo thả một tệp UTF-8 (JSON/Markdown/YAML/HTML/CSS/TXT, tối đa 1 MB); tự chọn định dạng theo đuôi file hoặc nhận diện nội dung TXT. Có dữ liệu mẫu, sao chép và tải kết quả. Tệp lỗi không ghi đè đầu vào đang có.
+- Preview mở rộng có chiều rộng vừa cửa sổ, desktop 1440 px, tablet 768 px và mobile 375 px; CSS responsive chạy theo chiều rộng khung. Markdown giữ kiểu trình bày riêng.
+- Báo lỗi cú pháp ngắn gọn, kèm vị trí khi parser cung cấp; không in stack trace hoặc toàn bộ đầu vào. Nếu dán HTML nhưng chọn CSS/định dạng khác, gợi ý và cho đổi sang HTML bằng một nút.
 - Preview Markdown/HTML dùng DOMPurify và iframe sandbox với CSP hạn chế, không chạy JavaScript hoặc tải ảnh ngoài.
 - Tối đa 1 MB đầu vào; cây preview giới hạn số node, tab Mã vẫn có dữ liệu đầy đủ.
 
@@ -88,7 +90,7 @@ Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/J
 - `assets/qr-expand.js`: tra link đích khi người dùng bấm; API tùy chọn nằm trong `deploy/qr-resolver/`.
 - `assets/common.js`: thao tác tệp, clipboard, tải kết quả, phím tắt.
 - `assets/data.js`: logic parse/serialize và chuyển đổi dùng chung.
-- `assets/ocr.js`, `assets/format.js`, `assets/convert.js`: xử lý ba công cụ mới.
+- `assets/ocr.js`, `assets/format.js`, `assets/convert.js`: xử lý OCR, format và chuyển đổi; `assets/format-preview.css` bổ sung giao diện nhập file và preview mở rộng.
 - `assets/image-editor.js`, `assets/image-editor.css`: xử lý và giao diện chỉnh ảnh, OCR vùng chọn.
 - `assets/image-pdf.js`, `assets/image-pdf.css`: xử lý và giao diện gom ảnh thành PDF.
 - `assets/vendor/`: thư viện ghim phiên bản và giấy phép, phục vụ cùng trang để không phụ thuộc CDN.

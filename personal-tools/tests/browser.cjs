@@ -215,6 +215,8 @@ async function run() {
       "PASS: all 5 format types, JSON precision/minify, trees, file import, rendered Markdown/HTML, isolated preview",
     );
 
+    await require("./format-preview.cjs")(page, origin, outputDir);
+
     await page.goto(`${origin}/personal-tools/ocr/`);
     assert.ok(await page.locator("#recognize").isDisabled());
     const image = await page.evaluate(() => {
