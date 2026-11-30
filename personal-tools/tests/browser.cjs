@@ -65,12 +65,13 @@ async function run() {
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     await page.goto(`${origin}/personal-tools/`);
-    assert.equal(await page.locator(".tool-card").count(), 5);
+    assert.equal(await page.locator(".tool-card").count(), 6);
     await page.screenshot({
       path: path.join(outputDir, "home.png"),
       fullPage: true,
     });
 
+    await require("./image-editor.cjs")(page, origin, outputDir);
     await require("./image-pdf.cjs")(page, origin, outputDir);
     await require("./qr-expand.cjs")(browser, origin, outputDir);
 

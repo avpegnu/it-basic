@@ -3,6 +3,7 @@
 Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/JavaScript thuần, không cần cài package hoặc build.
 
 - Trang chủ: `/personal-tools/` (`personal-tools/index.html`).
+- Chỉnh sửa ảnh: `/personal-tools/image-editor/`.
 - Công cụ QR: `/personal-tools/qr/` (`personal-tools/qr/index.html`).
 - Ảnh → Văn bản: `/personal-tools/ocr/`.
 - Ảnh → PDF: `/personal-tools/image-pdf/`.
@@ -11,6 +12,18 @@ Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/J
 - Xem tại máy: chạy `python3 -m http.server 8000` từ thư mục gốc repo, rồi mở `http://localhost:8000/personal-tools/`.
 - Có thể mở trực tiếp `personal-tools/index.html`. Trên trình duyệt không hỗ trợ worker qua `file://`, công cụ đọc QR dùng luồng chính.
 - Riêng OCR cần HTTP/HTTPS hoặc localhost vì sử dụng Web Worker và WebAssembly.
+
+## Chỉnh sửa ảnh
+
+- Chọn, kéo thả hoặc dán ảnh PNG/JPEG/WebP/BMP; tối đa 20 MB, 16 triệu pixel và 8.192 px mỗi cạnh. Giữ nguyên ảnh đang chỉnh nếu tệp mới không hợp lệ.
+- Kéo chọn vùng bằng chuột/cảm ứng hoặc nhập tọa độ pixel. Chọn font, cỡ, độ đậm, màu và căn chữ; lấy màu trực tiếp từ ảnh.
+- Thay chữ bằng cách phủ nền đơn sắc; có thể tắt phủ nền để thêm chữ. Không phục hồi nền có họa tiết và không tự khớp font.
+- Giữ một dòng tự giảm cỡ chữ theo vùng; chế độ nhiều dòng tôn trọng xuống dòng và chia dòng dài. Báo khi chữ không vừa vùng. Xem trước riêng, bấm Áp dụng để lưu; nút tải tạm khóa khi phần chữ đang xem trước chưa áp dụng.
+- OCR vùng chọn dùng engine và dữ liệu Việt–Anh sẵn có, có thể hủy; cần HTTP/HTTPS hoặc localhost. Nhập chữ thủ công và chỉnh ảnh dùng được qua `file://`.
+- Cắt theo vùng, phủ màu, che bằng ô pixel, xoay phải 90°, lật ngang và đổi kích thước có khóa tỉ lệ. Dùng phủ màu để che kín nội dung cần ẩn.
+- Hoàn tác/làm lại tối đa 8 bước, tự giảm số bước theo giới hạn bộ nhớ 24 triệu pixel cho mỗi ngăn lịch sử. Về ảnh gốc cũng hoàn tác được. Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z hoạt động ngoài ô nhập liệu.
+- Xuất PNG/JPEG/WebP; JPEG ghép nền trắng, PNG/WebP giữ alpha. Nếu trình duyệt trả về PNG thay định dạng yêu cầu, tải với đúng đuôi và thông báo.
+- Mọi xử lý diễn ra trên thiết bị, không gửi ảnh hoặc chữ tới máy chủ. Đây là tiện ích riêng của IT Basic, không phải nội dung kiến thức dùng chung với AV Lore.
 
 ## Công cụ QR
 
@@ -76,6 +89,7 @@ Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/J
 - `assets/common.js`: thao tác tệp, clipboard, tải kết quả, phím tắt.
 - `assets/data.js`: logic parse/serialize và chuyển đổi dùng chung.
 - `assets/ocr.js`, `assets/format.js`, `assets/convert.js`: xử lý ba công cụ mới.
+- `assets/image-editor.js`, `assets/image-editor.css`: xử lý và giao diện chỉnh ảnh, OCR vùng chọn.
 - `assets/image-pdf.js`, `assets/image-pdf.css`: xử lý và giao diện gom ảnh thành PDF.
 - `assets/vendor/`: thư viện ghim phiên bản và giấy phép, phục vụ cùng trang để không phụ thuộc CDN.
 - `qr/index.html`: trang QR riêng.
@@ -112,6 +126,6 @@ npm install --prefix /tmp/personal-tools-qa --no-audit --no-fund playwright@1.56
 NODE_PATH=/tmp/personal-tools-qa/node_modules node personal-tools/tests/browser.cjs
 ```
 
-Trên macOS test dùng Chrome có sẵn. Hệ điều hành khác dùng Chromium của Playwright hoặc biến `PERSONAL_TOOLS_CHROME` để chỉ định executable. Test tự chạy/dừng HTTP server localhost, kiểm tra QR thật và tra link qua API giả lập, OCR thật Việt/Anh, PDF, 20 phép chuyển đổi, 5 định dạng, preview cách ly, clipboard/download và bố cục 360/768/1440 px. Ảnh chụp và tệp tải được lưu ở thư mục tạm có đường dẫn in trong output.
+Trên macOS test dùng Chrome có sẵn. Hệ điều hành khác dùng Chromium của Playwright hoặc biến `PERSONAL_TOOLS_CHROME` để chỉ định executable. Test tự chạy/dừng HTTP server localhost, kiểm tra chỉnh ảnh (thay chữ Việt một dòng, vùng ảnh ngoài phần sửa, lấy màu, hoàn tác/làm lại, cắt/xoay/lật/resize, OCR/hủy, PNG/JPEG/WebP và alpha), QR thật và tra link qua API giả lập, OCR thật Việt/Anh, PDF, 20 phép chuyển đổi, 5 định dạng, preview cách ly, clipboard/download và bố cục 360/768/1440 px. Ảnh chụp và tệp tải được lưu ở thư mục tạm có đường dẫn in trong output.
 
 Website hiện tại trên Vercel tự nhận API từ `api/expand-url.js` và cấu hình `vercel.json`. Workflow VPS hiện tại vẫn giữ nguyên, tự đồng bộ `personal-tools/` và loại trừ `tools/`, `deploy/`; nếu dùng VPS thì cài service và thêm location Nginx theo hướng dẫn.

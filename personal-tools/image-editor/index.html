@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f8f5" />
+  <meta name="description" content="Thay chữ trên ảnh, cắt, che vùng, xoay và đổi kích thước ngay trên thiết bị của bạn." />
+  <title>Chỉnh sửa ảnh — Personal Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="../assets/image-editor.css" />
+  <script src="../assets/vendor/tesseract/tesseract.min.js" defer></script>
+  <script src="../assets/common.js" defer></script>
+  <script src="../assets/image-editor.js" defer></script>
+</head>
+<body class="image-editor">
+  <header class="header">
+    <a class="brand" href="../" aria-label="Personal Tools — Trang chủ"><span class="brand-mark" aria-hidden="true">⌘</span>personal<span class="brand-light">tools</span><span class="brand-dot">.</span></a>
+    <a class="header-back" href="../">Tất cả công cụ</a>
+  </header>
+  <main class="container workspace editor-container">
+    <nav class="breadcrumb" aria-label="Đường dẫn"><a href="../">Công cụ</a><span aria-hidden="true">/</span><span>Chỉnh sửa ảnh</span></nav>
+    <div class="page-heading"><h1>Chỉnh sửa ảnh</h1><span class="editor-local">Xử lý trên thiết bị</span></div>
+    <p class="editor-intro">Sửa một dòng chữ, cắt gọn ảnh hoặc che vùng trước khi chia sẻ.</p>
+    <noscript><p>Cần bật JavaScript để sử dụng công cụ.</p></noscript>
+    <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.bmp" hidden />
+    <button id="drop-zone" class="drop-zone editor-upload" type="button"><strong>Chọn ảnh, kéo thả hoặc dán ảnh vào đây</strong><span>PNG, JPEG, WebP, BMP · Tối đa 20 MB và 16 triệu pixel</span></button>
+    <p id="editor-status" class="status" role="status" aria-live="polite"></p>
+    <div id="editor-workspace" class="editor-grid" hidden>
+      <section class="panel editor-preview" aria-labelledby="preview-title">
+        <div class="panel-heading"><h2 id="preview-title">Ảnh xem trước</h2><span id="image-info"></span></div>
+        <div class="editor-toolbar">
+          <button id="undo" type="button" class="button secondary" disabled>Hoàn tác</button>
+          <button id="redo" type="button" class="button secondary" disabled>Làm lại</button>
+          <button id="reset" type="button" class="button secondary">Về ảnh gốc</button>
+          <button id="clear-selection" type="button" class="button secondary">Bỏ chọn vùng</button>
+        </div>
+        <p id="selection-help" class="field-help">Kéo trên ảnh để chọn vùng chữ cần thay, vùng cần che hoặc cắt. Có thể nhập tọa độ ở bên phải.</p>
+        <div class="canvas-well"><div id="canvas-stage"><canvas id="editor-canvas" aria-label="Ảnh đang chỉnh sửa; kéo để chọn vùng" aria-describedby="selection-help"></canvas><div id="selection-outline" aria-hidden="true" hidden></div></div></div>
+        <p id="preview-note" class="field-help" aria-live="polite"></p>
+      </section>
+      <aside class="editor-settings" aria-label="Các công cụ chỉnh ảnh">
+        <section class="panel">
+          <h2>Vùng chỉnh sửa</h2>
+          <div class="coordinate-grid">
+            <label>X (px)<input id="region-x" type="number" min="0" step="1" value="0" /></label>
+            <label>Y (px)<input id="region-y" type="number" min="0" step="1" value="0" /></label>
+            <label>Rộng (px)<input id="region-w" type="number" min="1" step="1" value="1" /></label>
+            <label>Cao (px)<input id="region-h" type="number" min="1" step="1" value="1" /></label>
+          </div>
+          <button id="set-region" type="button" class="button secondary">Chọn theo tọa độ</button>
+        </section>
+        <section class="panel">
+          <h2>Thay / thêm chữ</h2>
+          <p class="field-help">Phủ nền màu đơn sắc rồi vẽ chữ mới. Phù hợp ảnh chat; nền có họa tiết cần công cụ phục hồi ảnh chuyên dụng.</p>
+          <label for="replacement">Nội dung mới</label>
+          <textarea id="replacement" rows="3" maxlength="2000" placeholder="Nhập dòng chữ bạn muốn thay…"></textarea>
+          <div class="editor-actions"><button id="read-text" type="button" class="button secondary" disabled>Đọc chữ trong vùng</button><button id="cancel-ocr" type="button" class="button secondary" hidden>Hủy OCR</button></div>
+          <p id="ocr-status" class="status" role="status" aria-live="polite"></p>
+          <div class="editor-two">
+            <label>Font<select id="font-family"><option value="Arial">Arial</option><option value="system-ui">Hệ thống</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="monospace">Monospace</option></select></label>
+            <label>Cỡ chữ (px)<input id="font-size" type="number" min="4" max="1000" value="32" /></label>
+          </div>
+          <div class="editor-two">
+            <label>Màu chữ<input id="text-color" type="color" value="#cccccc" /></label>
+            <label>Màu nền<input id="fill-color" type="color" value="#191c1f" /></label>
+          </div>
+          <div class="editor-actions"><button id="pick-text" type="button" class="button secondary">Lấy màu chữ</button><button id="pick-fill" type="button" class="button secondary">Lấy màu nền</button></div>
+          <label>Căn chữ<select id="text-align"><option value="left">Trái</option><option value="center">Giữa</option><option value="right">Phải</option></select></label>
+          <label class="editor-check"><input id="bold-text" type="checkbox" /> Chữ đậm</label>
+          <label class="editor-check"><input id="single-line" type="checkbox" checked /> Giữ một dòng (tự giảm cỡ chữ để vừa vùng)</label>
+          <label class="editor-check"><input id="erase-background" type="checkbox" checked /> Phủ nền để xóa chữ cũ</label>
+          <label class="editor-check"><input id="live-preview" type="checkbox" checked /> Xem trước thay chữ</label>
+          <button id="apply-text" type="button" class="button primary" disabled>Áp dụng chữ & nền</button>
+        </section>
+        <section class="panel">
+          <h2>Cắt, che & xoay</h2>
+          <div class="editor-actions"><button id="crop" type="button" class="button secondary" disabled>Cắt theo vùng</button><button id="pixelate" type="button" class="button secondary" disabled>Che bằng ô pixel</button><button id="cover" type="button" class="button secondary" disabled>Phủ màu nền</button></div>
+          <label>Kích thước ô pixel<input id="pixel-size" type="number" min="4" max="100" value="16" /></label>
+          <div class="editor-actions"><button id="rotate" type="button" class="button secondary">Xoay phải 90°</button><button id="flip" type="button" class="button secondary">Lật ngang</button></div>
+        </section>
+        <section class="panel">
+          <h2>Kích thước & tải ảnh</h2>
+          <div class="editor-two"><label>Rộng (px)<input id="output-width" type="number" min="1" max="8192" /></label><label>Cao (px)<input id="output-height" type="number" min="1" max="8192" /></label></div>
+          <label class="editor-check"><input id="lock-ratio" type="checkbox" checked /> Giữ tỉ lệ</label>
+          <button id="resize" type="button" class="button secondary">Đổi kích thước</button>
+          <label>Định dạng<select id="export-format"><option value="image/png">PNG · giữ trong suốt</option><option value="image/jpeg">JPEG · nền trắng</option><option value="image/webp">WebP · giữ trong suốt</option></select></label>
+          <label id="quality-label" hidden>Chất lượng <input id="export-quality" type="range" min="0.1" max="1" step="0.05" value="0.9" /></label>
+          <label>Tên file<input id="export-name" type="text" maxlength="100" value="anh-da-sua" /></label>
+          <button id="download-image" type="button" class="button primary">Tải ảnh đã áp dụng</button>
+          <p class="field-help">Bấm Áp dụng để lưu phần chữ xem trước vào ảnh trước khi tải. PNG giữ nguyên chất lượng; JPEG/WebP cho phép giảm dung lượng.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
