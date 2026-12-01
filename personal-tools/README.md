@@ -2,7 +2,13 @@
 
 Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/JavaScript thuần, không cần cài package hoặc build.
 
-- Trang chủ: `/personal-tools/` (`personal-tools/index.html`).
+- Trang chủ: `/personal-tools/` (`personal-tools/index.html`) — 12 công cụ.
+- So sánh văn bản / JSON: `/personal-tools/diff/`.
+- JSON → bảng: `/personal-tools/json-table/`.
+- Chỉnh văn bản nhanh: `/personal-tools/text-clean/`.
+- Timestamp & múi giờ: `/personal-tools/timestamp/`.
+- Phân tích URL: `/personal-tools/url/`.
+- Nén & đổi ảnh hàng loạt: `/personal-tools/image-batch/`.
 - Chỉnh sửa ảnh: `/personal-tools/image-editor/`.
 - Công cụ QR: `/personal-tools/qr/` (`personal-tools/qr/index.html`).
 - Ảnh → Văn bản: `/personal-tools/ocr/`.
@@ -12,6 +18,51 @@ Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/J
 - Xem tại máy: chạy `python3 -m http.server 8000` từ thư mục gốc repo, rồi mở `http://localhost:8000/personal-tools/`.
 - Có thể mở trực tiếp `personal-tools/index.html`. Trên trình duyệt không hỗ trợ worker qua `file://`, công cụ đọc QR dùng luồng chính.
 - Riêng OCR cần HTTP/HTTPS hoặc localhost vì sử dụng Web Worker và WebAssembly.
+
+## Sáu tiện ích dữ liệu và ảnh
+
+Các tiện ích này thuộc riêng Personal Tools của IT Basic, không phải kiến thức dùng chung với AV Lore. Không thêm dependency/build vào repo; chỉ dùng JavaScript trình duyệt và thư viện số JSON đã có. Dữ liệu không được lưu lịch sử hay gửi lên mạng. Ô nhập văn bản hỗ trợ file UTF-8 và thả file, tối đa 1 MB; kết quả cũ bị vô hiệu khi đổi dữ liệu hoặc thiết lập.
+
+### So sánh văn bản / JSON
+
+- So sánh theo dòng, hiển thị số dòng trước/sau và loại thêm/xóa/giữ. CRLF và LF tương đương; dòng rỗng cuối file vẫn có ý nghĩa.
+- JSON chuẩn hóa khoảng trắng và giá trị số, mặc định bỏ qua thứ tự key; giữ thứ tự mảng. Số lớn, số thập phân và số mũ được so sánh chính xác, không chuyển sang `Number`. Ví dụ `1`, `1.0`, `10e-1` tương đương; hai ID ngoài giới hạn số nguyên an toàn vẫn phân biệt được. Tắt bỏ qua thứ tự key giữ cả thứ tự key dạng số.
+- JSON parser giữ `__proto__` như key dữ liệu riêng, từ chối key trùng (kể cả escape khác nhau), tối đa 100 cấp và 50.000 giá trị.
+- Thuật toán Myers tạo edit script ngắn nhất, chạy trong Worker có thể hủy. Giới hạn 1 MB mỗi bên, tổng 20.000 dòng và ngân sách 2 triệu bước/bản ghi; nếu vượt giới hạn sẽ báo chia nhỏ dữ liệu, không thay bằng kết quả xấp xỉ.
+- Nếu môi trường chặn Worker (như một số trình duyệt khi mở `file://`), dùng luồng chính cho tổng đầu vào tối đa 64.000 ký tự và ngân sách nhỏ hơn; dữ liệu lớn cần HTTP/HTTPS/localhost.
+- Lọc dòng thay đổi; phân trang 200 dòng. Tải TXT luôn chứa toàn bộ kết quả, dấu `+`/`-`/khoảng trắng đầu dòng biểu thị thêm/xóa/giữ; đây là báo cáo so sánh, không phải patch để áp dụng bằng Git.
+
+### JSON → bảng
+
+- Nhận mảng object, hợp nhất cột; hiển thị chính xác lexeme số gốc (ví dụ `2.370`), object/array lồng dưới dạng JSON. `null` hiển thị `null`, key thiếu là ô trống.
+- Tìm trên mọi cột, sắp xếp dạng văn bản theo tiếng Việt (không làm tròn hoặc tự nhận dạng chuỗi thành số), phân trang 100 hàng. Tạo bảng mới sẽ xóa bộ lọc tìm kiếm cũ.
+- Tối đa 1 MB, 10.000 hàng, 100 cột, 200.000 ô; giới hạn parser JSON 100 cấp/50.000 giá trị cũng áp dụng. Mảng rỗng vẫn xem được; bảng không có cột không xuất CSV.
+- CSV chứa toàn bộ hàng đã lọc theo thứ tự sắp xếp, dùng UTF-8 BOM, CRLF, quote/escape đúng ô có dấu phẩy, nháy và xuống dòng. Mặc định thêm nháy đơn trước ô có thể là công thức bảng tính, kể cả header; có tùy chọn xuất nguyên giá trị nếu người dùng cần.
+
+### Chỉnh văn bản nhanh
+
+- Pipeline rõ thứ tự: trim từng dòng → bỏ dòng trống → loại dòng trùng phân biệt hoa/thường, giữ lần đầu → đổi hoa/thường tiếng Việt → sort tiếng Việt. Có thể bật/tắt từng bước; CRLF chuẩn hóa thành LF.
+- Không chuẩn hóa Unicode hoặc tự gộp khoảng trắng trong dòng. Đếm ký tự theo Unicode code point (không phải grapheme), kể cả xuống dòng. Tối đa 1 MB, sao chép/tải TXT hoặc dùng kết quả làm đầu vào.
+
+### Timestamp & múi giờ
+
+- Chọn rõ Unix giây (tối đa 3 chữ số thập phân), Unix mili giây (số nguyên), hoặc ISO `YYYY-MM-DDTHH:mm[:ss[.SSS]]Z/±HH:mm`. Không đoán đơn vị theo độ dài và không đoán múi giờ cho chuỗi thiếu offset.
+- Kiểm tra ngày, năm nhuận, giờ và offset; từ chối ngày tự rollover. Hỗ trợ epoch âm, năm 0000–0099 đúng nghĩa và toàn bộ phạm vi Date cho Unix.
+- Trả Unix giây chính xác tới mili giây, Unix mili giây, ISO UTC và thời gian theo múi giờ đã chọn. `Intl.DateTimeFormat` dùng dữ liệu múi giờ của trình duyệt, gồm DST; có Việt Nam/UTC/Tokyo/New York/London.
+
+### Phân tích URL
+
+- Chỉ nhận HTTP/HTTPS đầy đủ, tối đa 64 KB và 500 query parameters. Dùng URL parser chuẩn của trình duyệt, không truy cập URL.
+- Xem hostname, cổng, đường dẫn, hash và thông tin đăng nhập nếu có; thêm/sửa/xóa query với thứ tự và key trùng được giữ. Chỉ xuất/sao chép sau khi áp dụng các chỉnh sửa đang chờ.
+- Áp dụng query dùng `URLSearchParams`, nên mã hóa có thể được chuẩn hóa (ví dụ khoảng trắng thành `+`). Bỏ tracking khi chưa sửa query giữ nguyên mã hóa các cặp query còn lại; không xóa tùy tiện `ref` hoặc query không nằm trong danh sách công bố.
+- Danh sách tracking: `utm_*`, `fbclid`, `gclid`, `dclid`, `msclkid`, `igshid`, `mc_cid`, `mc_eid`, `_ga`, không phân biệt hoa/thường. Hash được giữ; kết quả URL vẫn có thể chứa mật khẩu nếu đầu vào có.
+
+### Nén & đổi ảnh hàng loạt
+
+- Nhận PNG/JPEG/WebP/BMP; thêm nhiều lần, tối đa 30 ảnh, 20 MB/ảnh, 100 MB đầu vào. Kiểm tra ảnh decode thật: tối đa 16 triệu pixel và 8.192 px mỗi cạnh; báo lỗi từng file và giữ file hợp lệ.
+- Xử lý tuần tự, nhường event loop giữa ảnh, thumbnail tối đa 80 px. Có tiến trình/hủy, không áp kết quả từ tác vụ cũ sau khi đổi thiết lập hoặc xóa danh sách. Canvas giải phóng sau mỗi ảnh; giới hạn 100 MB tổng kết quả.
+- Đổi cạnh dài tối đa, giữ tỉ lệ và không phóng lớn; JPEG ghép nền màu đã chọn, PNG/WebP giữ alpha. Chất lượng chỉ áp dụng JPEG/WebP. Dữ liệu EXIF/GPS gốc không được chép sang ảnh canvas; màu có thể phụ thuộc trình duyệt. Không bảo đảm file nhỏ hơn bản gốc.
+- Tải từng ảnh hoặc một ZIP32 STORE (ảnh đã được nén, không nén ZIP thêm), có CRC32 và tên UTF-8. Tên file có tiền tố ID tránh trùng; đuôi theo MIME thực tế nếu trình duyệt fallback PNG. Tạo ZIP có thể hủy, cũng nhường event loop theo chunk 1 MB.
 
 ## Chỉnh sửa ảnh
 
@@ -86,6 +137,10 @@ Trang tiện ích độc lập với phần kiến thức của repo. HTML/CSS/J
 ## Cấu trúc
 
 - `assets/styles.css`: giao diện chung cho các trang tiện ích.
+- `assets/utilities-core.js`: parser JSON chính xác, canonical JSON, diff, bảng/CSV, văn bản, timestamp và URL; logic thuần dùng chung với kiểm thử.
+- `assets/utilities-ui.js`, `assets/utilities.css`: nhập file, thông báo và giao diện sáu tiện ích.
+- `assets/diff-worker.js`: so sánh trong Worker. `assets/zip-store.js`: ghi ZIP cho ảnh đã xử lý.
+- `assets/diff.js`, `json-table.js`, `text-clean.js`, `timestamp.js`, `url.js`, `image-batch.js`: tương tác từng công cụ.
 - `assets/qr.js`, `assets/qr-worker.js`: giao diện và xử lý QR.
 - `assets/qr-expand.js`: tra link đích khi người dùng bấm; API tùy chọn nằm trong `deploy/qr-resolver/`.
 - `assets/common.js`: thao tác tệp, clipboard, tải kết quả, phím tắt.
@@ -117,7 +172,7 @@ Giấy phép nằm cạnh mỗi thư viện trong `assets/vendor/`.
 Logic chuyển đổi, không cần cài dependency:
 
 ```sh
-node --test personal-tools/tests/data.test.cjs
+node --test personal-tools/tests/data.test.cjs personal-tools/tests/utilities.test.cjs
 node --test personal-tools/tests/qr-resolver.test.cjs
 ```
 
@@ -128,6 +183,6 @@ npm install --prefix /tmp/personal-tools-qa --no-audit --no-fund playwright@1.56
 NODE_PATH=/tmp/personal-tools-qa/node_modules node personal-tools/tests/browser.cjs
 ```
 
-Trên macOS test dùng Chrome có sẵn. Hệ điều hành khác dùng Chromium của Playwright hoặc biến `PERSONAL_TOOLS_CHROME` để chỉ định executable. Test tự chạy/dừng HTTP server localhost, kiểm tra chỉnh ảnh (thay chữ Việt một dòng, vùng ảnh ngoài phần sửa, lấy màu, hoàn tác/làm lại, cắt/xoay/lật/resize, OCR/hủy, PNG/JPEG/WebP và alpha), QR thật và tra link qua API giả lập, OCR thật Việt/Anh, PDF, 20 phép chuyển đổi, 5 định dạng, preview cách ly, clipboard/download và bố cục 360/768/1440 px. Ảnh chụp và tệp tải được lưu ở thư mục tạm có đường dẫn in trong output.
+Trên macOS test dùng Chrome có sẵn. Hệ điều hành khác dùng Chromium của Playwright hoặc biến `PERSONAL_TOOLS_CHROME` để chỉ định executable. Test tự chạy/dừng HTTP server localhost, kiểm tra sáu tiện ích mới (Worker/hủy/phân trang, số lớn/CSV, Unicode, epoch âm/DST, query trùng, PNG/JPEG/WebP/alpha và ZIP được giải nén/kiểm CRC bằng Python 3), kiểm tra chỉnh ảnh (thay chữ Việt một dòng, vùng ảnh ngoài phần sửa, lấy màu, hoàn tác/làm lại, cắt/xoay/lật/resize, OCR/hủy, PNG/JPEG/WebP và alpha), QR thật và tra link qua API giả lập, OCR thật Việt/Anh, PDF, 20 phép chuyển đổi, 5 định dạng, preview cách ly, clipboard/download và bố cục 360/768/1440 px. Ảnh chụp và tệp tải được lưu ở thư mục tạm có đường dẫn in trong output.
 
 Website hiện tại trên Vercel tự nhận API từ `api/expand-url.js` và cấu hình `vercel.json`. Workflow VPS hiện tại vẫn giữ nguyên, tự đồng bộ `personal-tools/` và loại trừ `tools/`, `deploy/`; nếu dùng VPS thì cài service và thêm location Nginx theo hướng dẫn.
